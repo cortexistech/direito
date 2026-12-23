@@ -96,6 +96,7 @@ const urgencias = [
     if (n === 1) filtrarSituacoes();
     if (n === FINAL) concluir();
     etapas.forEach((e, i) => (e.hidden = i !== n));
+    form.style.setProperty('--progresso', Math.min(100, (n + 1) * 100 / FINAL) + '%');
     $('[data-atual]').textContent = String(n + 1);
     $('.passo').hidden = n === FINAL;
     $('[data-voltar]').hidden = n === 0;
@@ -130,14 +131,15 @@ const urgencias = [
 </script>
 
 <style>
-  .guia { background: #fff; border: 1.5px solid var(--linha); border-top: 0.5rem solid var(--rubi); padding: clamp(1.25rem, 3.5vw, 2.5rem); }
-  .passo { color: var(--cinza); margin-bottom: 0.35rem; }
+  .guia { background: #fff; border: 1.5px solid var(--linha); border-radius: 16px; box-shadow: 0 12px 40px #36132009; padding: clamp(1.25rem, 3.5vw, 2.5rem); }
+  .passo { color: var(--cinza); margin-bottom: 1.35rem; }
+  .passo::after { content:""; display:block; height:4px; margin-top:.65rem; border-radius:4px; background:linear-gradient(to right,var(--rubi) var(--progresso),var(--concreto) var(--progresso)); }
   legend, h3 { font: 540 1.5rem/1.25 var(--serifa); padding: 0; margin-bottom: 1.25rem; }
   legend:focus, h3:focus { outline: none; }
   .opcoes { display: grid; gap: 0.6rem; }
   .ultima { margin-top: 0.6rem; }
   @media (min-width: 40rem) { .dupla { grid-template-columns: 1fr 1fr; } .inteira { grid-column: 1 / -1; } }
-  label { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0.65rem 1rem; border: 1.5px solid var(--linha); border-radius: 4px; cursor: pointer; line-height: 1.35; }
+  label { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0.65rem 1rem; border: 1.5px solid var(--linha); border-radius: 8px; cursor: pointer; line-height: 1.35; }
   label:hover { border-color: var(--rubi); }
   label:has(:checked) { border-color: var(--rubi); background: #fbf0f3; }
   label:has(:focus-visible) { outline: 3px solid var(--rubi-vivo); outline-offset: 2px; }

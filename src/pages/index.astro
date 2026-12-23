@@ -1,4 +1,5 @@
 ---
+import { rota } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Fachada from '../components/Fachada.astro';
 import Atendimento from '../components/Atendimento.astro';
@@ -30,17 +31,18 @@ const duvidas = [
   descricao="Orientação jurídica trabalhista, de família, previdenciária, do consumidor, cível e empresarial, com atendimento online e presencial.">
   <section class="abertura">
     <div class="miolo texto">
-      <h1>Entenda seus direitos antes de decidir</h1>
+      <h1>Entenda seus direitos antes de decidir.</h1>
       <div data-sem-zap>
-        <p class="lide">Orientação jurídica para pessoas e empresas, em linguagem clara. Atendimento online ou presencial em {e.endereco.cidade}.</p>
+        <p class="lide">Orientação jurídica para pessoas e empresas, com atendimento online e presencial.</p>
         <div class="acoes">
-          <a class="botao" href="#atendimento">Iniciar atendimento</a>
-          <a class="botao contorno" href={linkWhatsApp(e.whatsapp, 'Olá! Vim pelo site e gostaria de atendimento.')} target="_blank" rel="noopener"><IconeWhatsApp />Falar no WhatsApp</a>
+          <a class="botao" href="#atendimento">Iniciar atendimento <span aria-hidden="true">→</span></a>
+          <a class="botao contorno" href={linkWhatsApp(e.whatsapp, 'Olá! Vim pelo site e gostaria de atendimento.')} target="_blank" rel="noopener"><IconeWhatsApp />WhatsApp</a>
         </div>
       </div>
     </div>
-    <div id="areas"><Fachada /></div>
+    <img class="justica" src={rota('/justica.webp')} fetchpriority="high" alt="" width="1350" height="1350" />
   </section>
+  <div id="areas" class="miolo"><Fachada /></div>
 
   <section class="secao concreto" id="atendimento">
     <div class="miolo duas">
@@ -92,11 +94,22 @@ const duvidas = [
 </Base>
 
 <style>
-  .abertura { background: var(--ceu); }
-  .texto { display: grid; gap: 1.5rem clamp(2rem, 6vw, 5rem); padding-block: clamp(2rem, 4.5vw, 4rem) clamp(2.5rem, 4.5vw, 4rem); }
-  .texto .lide { color: var(--grafite); }
-  .texto .acoes { margin-top: 1.5rem; }
-  @media (min-width: 60rem) { .texto { grid-template-columns: 7fr 5fr; align-items: end; } }
+  .abertura { position:relative; isolation:isolate; background:var(--ceu); overflow:hidden; }
+  .texto { padding-block:clamp(4rem,6.6vw,6rem); }
+  h1 { font-size:clamp(3rem,5.1vw,4.55rem); line-height:1.13; max-width:9em; color:var(--vinho); letter-spacing:-.055em; }
+  .texto .lide { margin-block:1.65rem 2rem; max-width:min(46%,29rem); color:#51464a; font-size:clamp(1.13rem,1.45vw,1.3rem); }
+  .acoes span {font-size:1.45rem; margin-left:.5rem}
+  .justica { position:absolute; bottom:0; right:max(0px,50% - 46rem); width:min(46%,40rem); height:95%; object-fit:cover; object-position:top; filter:brightness(1.06); z-index:-1; mix-blend-mode:multiply; mask-image:linear-gradient(to right,transparent,#000 5%,#000 94%,transparent 100%); }
+  @media(max-width:92rem){.justica{mask-image:linear-gradient(to right,transparent,#000 4%)}}
+  @media(max-width:59.99rem){
+    .texto {padding-block:3rem 1rem;text-align:center}
+    h1 {font-size:clamp(2.35rem,8vw,3.8rem); margin:auto;max-width:11em}
+    .texto .lide {max-width:28rem;margin:1.4rem auto}
+    .acoes {justify-content:center}
+    .justica {position:static;display:block;margin:1rem auto 0;width:min(100%,29rem);height:auto;mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)}
+  }
+  @media(max-width:30rem){ .acoes .botao {padding-inline:.8rem;font-size:.96rem;gap:.4rem} .acoes span{margin:0} }
+  @media(max-width:23rem){ .acoes .botao {width:100%} }
   .ceu { background: var(--ceu); }
   h2 + .lide { margin-top: 1rem; }
   .nota { margin-top: 1rem; font-weight: 600; }

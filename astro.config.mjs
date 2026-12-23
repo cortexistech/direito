@@ -11,5 +11,5 @@ export default defineConfig({
   // O GitHub Pages informa endereço e subpasta pelo workflow; nos demais casos vale escritorio.ts.
   site: process.env.SITE_URL || escritorio.url,
   base: process.env.SITE_BASE || '/',
-  integrations: [sitemap()],
+  devToolbar: { enabled: false }, integrations: [sitemap()],
 });

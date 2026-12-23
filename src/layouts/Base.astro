@@ -13,7 +13,7 @@ const marca = `${e.nome} ${e.complemento}`;
 const zap = linkWhatsApp(e.whatsapp, assunto ? `Olá! Vim pelo site e gostaria de orientação sobre ${assunto}.` : 'Olá! Vim pelo site e gostaria de atendimento.');
 const links = [
   ['/#areas', 'Áreas de atuação'],
-  ['/#atendimento', 'Atendimento online'],
+  ['/#atendimento', 'Atendimento'],
   ['/#escritorio', 'O escritório'],
   ['/#duvidas', 'Dúvidas'],
   ['/#contato', 'Contato'],
@@ -34,7 +34,7 @@ const dadosEstruturados = {
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="icon" type="image/svg+xml" href={rota('/favicon.svg')} />
-    <meta name="theme-color" content="#dbe6ed" />
+    <meta name="theme-color" content="#faf8f3" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content={marca} />
@@ -49,10 +49,11 @@ const dadosEstruturados = {
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     <header class="topo">
       <div class="miolo barra">
-        <a class="marca" href={rota('/')}><strong>{e.nome}</strong> <span>{e.complemento}</span></a>
+        <a class="marca" href={rota('/')}><img src={rota("/favicon.svg")} alt="" width="44" height="44"/><strong>{e.nome}</strong><span>{e.complemento}</span></a>
         <nav class="menu-largo" aria-label="Principal">
-          {links.map(([h, t]) => <a href={rota(h)}>{t}</a>)}
+          {links.slice(0,-1).map(([h, t]) => <a href={rota(h)}>{t}</a>)}
         </nav>
+        <a class="botao contato" href={rota("/#contato")}>Fale conosco <span aria-hidden="true">↗</span></a>
         <details class="menu-movel">
           <summary>Menu</summary>
           <nav aria-label="Principal">{links.map(([h, t]) => <a href={rota(h)}>{t}</a>)}</nav>
@@ -110,7 +111,7 @@ const dadosEstruturados = {
 
 <style>
   .topo { position: sticky; top: 0; z-index: 20; background: var(--ceu); }
-  .barra { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.5rem; }
+  .barra { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 5.4rem; }
   .marca { font-family: var(--serifa); font-size: 1.25rem; line-height: 1.2; color: var(--grafite); text-decoration: none; }
   .marca strong { font-weight: 640; }
   @media (max-width: 23rem) { .marca { font-size: 1.0625rem; } }
@@ -123,7 +124,7 @@ const dadosEstruturados = {
   .menu-movel[open] summary { background: var(--grafite); color: #fff; }
   .menu-movel nav { position: absolute; inset: 100% 0 auto; background: var(--ceu); padding: 0.5rem var(--margem) 1.5rem; border-bottom: 1px solid var(--linha); }
   .menu-movel nav a { display: block; padding: 0.8rem 0; font-size: 1.1875rem; color: var(--grafite); text-decoration: none; }
-  @media (min-width: 62rem) { .menu-largo { display: flex; } .menu-movel { display: none; } }
+  @media (min-width: 65rem) { .menu-largo { display: flex; } .menu-movel { display: none; } }
 
   .rodape { padding-block: 3.5rem 6rem; border-top: 1px solid #63303f; }
   .colunas { display: grid; gap: 1.75rem 3rem; }
@@ -139,4 +140,13 @@ const dadosEstruturados = {
   }
   .zap:hover { background: #095839; }
   .zap.recolhido { transform: translateY(6rem); visibility: hidden; }
+
+  .topo { border-bottom: 1px solid #701e3324; }
+  .barra .marca { display:grid; grid-template-columns:auto 1fr; column-gap:.7rem; color:var(--rubi); letter-spacing:-.04em; }
+  .marca img { grid-row: span 2; align-self:center; }
+  .barra .marca span { font:600 .68rem var(--sans); letter-spacing:.33em; text-transform:uppercase; margin-top:.24rem; }
+  .contato { min-height:2.8rem; font-size:1rem; padding-inline:1.2rem; }
+  .contato span { font-size:1.2rem; }
+  @media(max-width:64.999rem){ .contato {display:none} .barra{min-height:4.6rem;gap:.5rem} }
+  @media(max-width:30rem){ .barra .marca{font-size:1rem;column-gap:.45rem} .marca img{width:34px} summary{padding:.75rem} }
 </style>

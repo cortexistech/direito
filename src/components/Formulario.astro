@@ -161,13 +161,13 @@ const temEndpoint = Boolean(e.formEndpoint);
 </script>
 
 <style>
-  form, .retorno { background: #fff; color: var(--grafite); padding: clamp(1.25rem, 3.5vw, 2.5rem); }
+  form, .retorno { border-radius:16px; background: #fff; color: var(--grafite); padding: clamp(1.25rem, 3.5vw, 2.5rem); }
   form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem 1.25rem; }
   .campo { grid-column: 1 / -1; min-width: 0; }
   @media (min-width: 40rem) { .meio { grid-column: span 1; } }
   label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
   input:not([type='checkbox']), select, textarea {
-    width: 100%; min-height: 3.125rem; padding: 0.65rem 0.85rem; border: 1.5px solid #7d8791; border-radius: 4px;
+    width: 100%; min-height: 3.125rem; padding: 0.65rem 0.85rem; border: 1.5px solid #7d8791; border-radius: 8px;
     font: 400 1.0625rem/1.4 var(--sans); color: inherit; background: #fff;
   }
   textarea { resize: vertical; display: block; }
