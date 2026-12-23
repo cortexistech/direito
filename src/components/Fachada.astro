@@ -10,6 +10,7 @@ import { rota } from '../lib/url';
         <a href={rota(`/areas/${a.slug}/`)}>
           <svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">
             <path class="vao" d="M1.500 0C10 66 31 120 50 120S90 66 98.500 0Z" />
+            <path class="vao largo" d="M1.500 0C3 74 22 120 50 120S97 74 98.500 0Z" />
             <path class="base" d="M2 150C14 136 32 125 50 125S86 136 98 150Z" />
           </svg>
           <span class="nome">{a.nome}</span>
@@ -30,6 +31,7 @@ import { rota } from '../lib/url';
   }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .vao { fill: var(--rubi); transition: fill 0.25s; animation: acender 0.7s calc(var(--i) * 0.11s) backwards; }
+  .largo { display: none; }
   .base { fill: var(--vinho); }
   .nome, .resumo { position: relative; }
   .nome { font: 560 clamp(1.05rem, 1.55vw, 1.5rem)/1.2 var(--serifa); text-decoration: underline 1px transparent; text-underline-offset: 0.25em; transition: text-decoration-color 0.25s; }
@@ -45,9 +47,12 @@ import { rota } from '../lib/url';
     .resumo { font-size: 1rem; }
   }
   @media (max-width: 38rem) {
+    .vao { display: none; }
+    .largo { display: inline; }
     ul { grid-template-columns: repeat(2, 1fr); }
     a { height: 15.5rem; padding: 1.6rem 11% 0; }
     .nome { font-size: 1.1875rem; }
     .resumo { font-size: 0.9375rem; }
   }
+  @media (max-width: 23rem) { .resumo { display: none; } a { height: 11rem; } }
 </style>
