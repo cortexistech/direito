@@ -19,7 +19,13 @@ Requer Node 22.23.4 ou mais recente.
 2. Defina `formEndpoint` no mesmo arquivo. Serve qualquer serviço que aceite `POST` de formulário e responda com status 2xx (Formspree, n8n, API própria). Se o serviço exigir uma chave como campo, adicione um `<input type="hidden">` em `src/components/Formulario.astro`. Vazio, o site oferece o envio por WhatsApp ou e-mail.
 3. Peça a um(a) advogado(a) do escritório para revisar os textos: áreas e prazos legais (`src/data/areas.ts`), compromissos e dúvidas (`src/pages/index.astro`) e privacidade (`src/pages/privacidade.astro`).
 
-Publique a pasta `dist/` em qualquer hospedagem estática. Em subpasta, configure `base` em `astro.config.mjs`.
+### GitHub Pages
+
+Cada push no `main` publica o site (`.github/workflows/pages.yml`). Antes, em **Settings > Pages**, escolha **GitHub Actions** em **Source**. Em repositório privado, o Pages exige um plano pago do GitHub.
+
+### Outras hospedagens
+
+Publique a pasta `dist/` em qualquer hospedagem estática. Em subpasta, rode o build com `SITE_BASE=/subpasta`.
 
 ## Onde fica cada coisa
 
