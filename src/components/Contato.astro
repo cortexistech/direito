@@ -1,0 +1,31 @@
+---
+import { escritorio as e } from '../data/escritorio';
+import { formatarTelefone, linkWhatsApp } from '../lib/atendimento';
+import Formulario from './Formulario.astro';
+interface Props { area?: string }
+const { area } = Astro.props;
+const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.endereco.rua}, ${e.endereco.bairro}, ${e.endereco.cidade} ${e.endereco.uf}`)}`;
+---
+<section class="secao vinho" id="contato">
+  <div class="miolo duas">
+    <div>
+      <h2>Fale com o escritório</h2>
+      <p class="lide">Escreva pelo formulário ou use o canal que for mais fácil para você.</p>
+      <dl>
+        <div><dt>WhatsApp</dt><dd><a href={linkWhatsApp(e.whatsapp, 'Olá! Vim pelo site e gostaria de atendimento.')} target="_blank" rel="noopener">{formatarTelefone(e.whatsapp)}</a></dd></div>
+        <div><dt>Telefone</dt><dd><a href={`tel:+55${e.telefone}`}>{formatarTelefone(e.telefone)}</a></dd></div>
+        <div><dt>E-mail</dt><dd><a href={`mailto:${e.email}`}>{e.email}</a></dd></div>
+        <div><dt>Horário</dt><dd>{e.horario}</dd></div>
+        <div><dt>Endereço</dt><dd>{e.endereco.rua}, {e.endereco.bairro}, {e.endereco.cidade}/{e.endereco.uf}<br /><a href={mapa} target="_blank" rel="noopener">Ver no mapa</a></dd></div>
+      </dl>
+    </div>
+    <Formulario area={area} />
+  </div>
+</section>
+
+<style>
+  .lide { margin-top: 1rem; }
+  dl { margin-top: 2.25rem; display: grid; gap: 1.1rem; }
+  dt { color: #dcc5cd; font-size: 0.9375rem; }
+  dd { font-size: 1.125rem; overflow-wrap: anywhere; }
+</style>

@@ -1,0 +1,151 @@
+---
+import { areas } from '../data/areas';
+import { escritorio } from '../data/escritorio';
+import IconeWhatsApp from './IconeWhatsApp.astro';
+const urgencias = [
+  ['Recebi uma intimação, citação ou tenho audiência marcada', 'sim'],
+  ['Não há processo, mas preciso resolver logo', ''],
+  ['Sem pressa, quero me informar', ''],
+];
+---
+<div class="guia" data-sem-zap>
+  <form id="guia" data-whatsapp={escritorio.whatsapp} hidden>
+    <p class="passo" aria-live="polite">Passo <span data-atual>1</span> de 3</p>
+
+    <fieldset data-etapa>
+      <legend tabindex="-1">Qual é o assunto?</legend>
+      <div class="opcoes dupla">
+        {areas.map((a) => (
+          <label><input type="radio" name="area" value={a.titulo} data-slug={a.slug} /><span>{a.titulo}</span></label>
+        ))}
+        <label class="inteira"><input type="radio" name="area" value="Não sei a área" data-slug="" /><span>Não sei dizer a área</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset data-etapa hidden>
+      <legend tabindex="-1">O que está acontecendo?</legend>
+      {areas.map((a) => (
+        <div class="opcoes" data-situacoes={a.slug}>
+          {a.situacoes.map((s) => <label><input type="radio" name="situacao" value={s} /><span>{s}</span></label>)}
+        </div>
+      ))}
+      <div class="opcoes ultima">
+        <label><input type="radio" name="situacao" value="Outra situação" /><span>Outra situação, prefiro explicar</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset data-etapa hidden>
+      <legend tabindex="-1">Existe algum prazo?</legend>
+      <div class="opcoes">
+        {urgencias.map(([t, u]) => <label><input type="radio" name="urgencia" value={t} data-urgente={u} /><span>{t}</span></label>)}
+      </div>
+    </fieldset>
+
+    <div data-etapa hidden>
+      <h3 tabindex="-1">Sua mensagem está pronta</h3>
+      <p class="previa" data-previa></p>
+      <p class="aviso" data-urgente-aviso hidden>
+        Este contato não suspende nem interrompe prazos. Tenha o documento em mãos e, se possível, ligue também para o escritório.
+      </p>
+      <div class="acoes">
+        <a class="botao" data-enviar target="_blank" rel="noopener"><IconeWhatsApp />Enviar pelo WhatsApp</a>
+        <a class="botao contorno" data-formulario href="#contato">Continuar no formulário</a>
+      </div>
+    </div>
+
+    <p class="erro" role="alert" data-erro></p>
+    <div class="navegacao">
+      <button type="button" class="voltar" data-voltar hidden>Voltar</button>
+      <button type="submit" class="botao" data-continuar>Continuar</button>
+    </div>
+  </form>
+  <noscript><p>Para começar, use o <a href="#contato">formulário de contato</a> ou o telefone do escritório.</p></noscript>
+</div>
+
+<script>
+  import { linkWhatsApp, montarMensagem } from '../lib/atendimento';
+
+  const form = document.querySelector<HTMLFormElement>('#guia')!;
+  const $ = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
+  const etapas = [...form.querySelectorAll<HTMLElement>('[data-etapa]')];
+  const FINAL = etapas.length - 1;
+  const marcado = (nome: string) => form.querySelector<HTMLInputElement>(`[name=${nome}]:checked`);
+  let atual = 0;
+
+  function filtrarSituacoes() {
+    const slug = marcado('area')?.dataset.slug;
+    form.querySelectorAll<HTMLElement>('[data-situacoes]').forEach((g) => {
+      g.hidden = g.dataset.situacoes !== slug;
+      if (g.hidden) g.querySelectorAll('input').forEach((i) => (i.checked = false));
+    });
+  }
+
+  function concluir() {
+    const texto = montarMensagem('Olá! Fiz o atendimento inicial pelo site.', [
+      ['Assunto', marcado('area')?.value],
+      ['Situação', marcado('situacao')?.value],
+      ['Prazo', marcado('urgencia')?.value],
+    ]);
+    $('[data-previa]').textContent = texto;
+    $<HTMLAnchorElement>('[data-enviar]').href = linkWhatsApp(form.dataset.whatsapp!, texto);
+    $('[data-urgente-aviso]').hidden = !marcado('urgencia')?.dataset.urgente;
+  }
+
+  function ir(n: number, focar = true) {
+    atual = n;
+    if (n === 1) filtrarSituacoes();
+    if (n === FINAL) concluir();
+    etapas.forEach((e, i) => (e.hidden = i !== n));
+    $('[data-atual]').textContent = String(n + 1);
+    $('.passo').hidden = n === FINAL;
+    $('[data-voltar]').hidden = n === 0;
+    $('[data-continuar]').hidden = n === FINAL;
+    $('[data-erro]').textContent = '';
+    if (focar) etapas[n].querySelector<HTMLElement>('[tabindex]')!.focus();
+  }
+
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (atual >= FINAL) return;
+    if (!etapas[atual].querySelector('input:checked')) {
+      $('[data-erro]').textContent = 'Escolha uma opção para continuar.';
+      return;
+    }
+    ir(atual + 1);
+  });
+  form.addEventListener('change', () => ($('[data-erro]').textContent = ''));
+  $('[data-voltar]').addEventListener('click', () => ir(atual - 1));
+  $('[data-formulario]').addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('atendimento:pronto', {
+      detail: {
+        area: marcado('area')!.value,
+        mensagem: montarMensagem('', [['Situação', marcado('situacao')!.value], ['Prazo', marcado('urgencia')!.value]]),
+      },
+    }));
+  });
+
+  form.reset();
+  form.hidden = false;
+  ir(0, false);
+</script>
+
+<style>
+  .guia { background: #fff; border: 1.5px solid var(--linha); border-top: 0.5rem solid var(--rubi); padding: clamp(1.25rem, 3.5vw, 2.5rem); }
+  .passo { color: var(--cinza); margin-bottom: 0.35rem; }
+  legend, h3 { font: 540 1.5rem/1.25 var(--serifa); padding: 0; margin-bottom: 1.25rem; }
+  legend:focus, h3:focus { outline: none; }
+  .opcoes { display: grid; gap: 0.6rem; }
+  .ultima { margin-top: 0.6rem; }
+  @media (min-width: 40rem) { .dupla { grid-template-columns: 1fr 1fr; } .inteira { grid-column: 1 / -1; } }
+  label { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0.65rem 1rem; border: 1.5px solid var(--linha); border-radius: 4px; cursor: pointer; line-height: 1.35; }
+  label:hover { border-color: var(--rubi); }
+  label:has(:checked) { border-color: var(--rubi); background: #fbf0f3; }
+  label:has(:focus-visible) { outline: 3px solid var(--rubi-vivo); outline-offset: 2px; }
+  input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--rubi); outline: none; }
+  .navegacao { display: flex; justify-content: flex-end; align-items: center; gap: 1rem; margin-top: 1.25rem; }
+  .voltar { margin-right: auto; background: none; border: 0; padding: 0.75rem 0; font: 600 1.0625rem var(--sans); color: var(--rubi); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  .erro { color: #a3122a; font-weight: 600; }
+  .erro:not(:empty) { margin-top: 1rem; }
+  .previa { white-space: pre-line; background: var(--concreto); padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
+  .aviso { border-left: 4px solid var(--rubi); padding-left: 1rem; margin-bottom: 1.25rem; }
+</style>

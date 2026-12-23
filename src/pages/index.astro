@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import Fachada from '../components/Fachada.astro';
+import Atendimento from '../components/Atendimento.astro';
+import Contato from '../components/Contato.astro';
+import IconeWhatsApp from '../components/IconeWhatsApp.astro';
+import { escritorio as e } from '../data/escritorio';
+import { linkWhatsApp } from '../lib/atendimento';
+
+const etapas = [
+  ['Você conta o caso', 'Pelo atendimento online, WhatsApp, telefone ou formulário.'],
+  ['O escritório analisa', 'Verificamos o assunto, os prazos e quais documentos serão necessários.'],
+  ['Conversamos com você', 'Por videochamada, ligação ou presencialmente, para explicar caminhos e riscos.'],
+  ['Você decide', 'Se quiser seguir, o trabalho e os honorários ficam definidos em contrato escrito.'],
+];
+const compromissos = [
+  ['Linguagem clara', 'Explicamos cada etapa sem juridiquês e respondemos às suas perguntas antes de você assinar qualquer documento.'],
+  ['Riscos na mesa', 'Nenhum advogado pode garantir resultado. Mostramos o que favorece e o que enfraquece o seu caso.'],
+  ['Sigilo profissional', 'O que você conta ao escritório é protegido pelo dever de sigilo da advocacia, desde o primeiro contato.'],
+];
+const duvidas = [
+  ['O atendimento pode ser todo online?', 'Na maioria dos casos, sim. Conversas podem ser feitas por videochamada, documentos podem ser enviados em formato digital e a maior parte dos processos tramita eletronicamente. Alguns atos, como certas audiências e perícias, podem exigir presença.'],
+  ['O que preciso ter em mãos no primeiro contato?', 'Basta um resumo do que aconteceu e as datas principais. Se houver intimação, citação ou contrato, deixe o documento por perto. Na página de cada área há uma lista do que costuma ser pedido.'],
+  ['Recebi uma intimação. O que faço?', 'Anote a data em que recebeu e procure um(a) advogado(a) o quanto antes, porque o prazo já pode estar correndo. Não ignore o documento, mesmo que discorde do conteúdo.'],
+  ['Como são definidos os honorários?', 'Eles dependem da complexidade e do trabalho envolvido, respeitando os parâmetros da OAB. O valor e a forma de pagamento são combinados antes do início e registrados em contrato.'],
+  ['Não posso pagar um advogado. Há alternativa?', 'A Defensoria Pública atende gratuitamente quem comprova não ter condições de pagar. Em processos, também é possível pedir ao juiz a gratuidade de justiça.'],
+];
+---
+<Base titulo={`${e.nome} ${e.complemento} em ${e.endereco.cidade}/${e.endereco.uf}`}
+  descricao="Orientação jurídica trabalhista, de família, previdenciária, do consumidor, cível e empresarial, com atendimento online e presencial.">
+  <section class="abertura">
+    <div class="miolo texto">
+      <h1>Entenda seus direitos antes de decidir</h1>
+      <div data-sem-zap>
+        <p class="lide">Orientação jurídica para pessoas e empresas, em linguagem clara. Atendimento online ou presencial em {e.endereco.cidade}.</p>
+        <div class="acoes">
+          <a class="botao" href="#atendimento">Iniciar atendimento</a>
+          <a class="botao contorno" href={linkWhatsApp(e.whatsapp, 'Olá! Vim pelo site e gostaria de atendimento.')} target="_blank" rel="noopener"><IconeWhatsApp />Falar no WhatsApp</a>
+        </div>
+      </div>
+    </div>
+    <div id="areas"><Fachada /></div>
+  </section>
+
+  <section class="secao concreto" id="atendimento">
+    <div class="miolo duas">
+      <div>
+        <h2>Comece seu atendimento online</h2>
+        <p class="lide">Responda a três perguntas. Montamos um resumo do seu caso para você enviar por WhatsApp ou pelo formulário.</p>
+        <p class="nota">Nada é enviado até você confirmar.</p>
+      </div>
+      <Atendimento />
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="miolo">
+      <h2>Do primeiro contato à decisão</h2>
+      <ol class="etapas">
+        {etapas.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="secao ceu" id="escritorio">
+    <div class="miolo">
+      <div class="duas">
+        <h2>O que você pode esperar de nós</h2>
+        <dl class="compromissos">
+          {compromissos.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}
+        </dl>
+      </div>
+      {e.equipe.length > 0 && (
+        <div class="equipe">
+          <h3>Quem atende você</h3>
+          <ul>{e.equipe.map((m) => <li><strong>{m.nome}</strong><span>{m.atuacao}</span><span>{m.oab}</span></li>)}</ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="secao" id="duvidas">
+    <div class="miolo duas">
+      <h2>Dúvidas frequentes</h2>
+      <div>
+        {duvidas.map(([p, r]) => <details><summary>{p}</summary><p>{r}</p></details>)}
+      </div>
+    </div>
+  </section>
+
+  <Contato />
+</Base>
+
+<style>
+  .abertura { background: var(--ceu); }
+  .texto { display: grid; gap: 1.5rem clamp(2rem, 6vw, 5rem); padding-block: clamp(2rem, 4.5vw, 4rem) clamp(2.5rem, 4.5vw, 4rem); }
+  .texto .lide { color: var(--grafite); }
+  .texto .acoes { margin-top: 1.5rem; }
+  @media (min-width: 60rem) { .texto { grid-template-columns: 7fr 5fr; align-items: end; } }
+  .ceu { background: var(--ceu); }
+  h2 + .lide { margin-top: 1rem; }
+  .nota { margin-top: 1rem; font-weight: 600; }
+
+  .etapas { counter-reset: e; display: grid; gap: 2rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .etapas li { counter-increment: e; display: grid; grid-template-columns: 3rem 1fr; column-gap: 0.5rem; }
+  .etapas li::before { content: counter(e); grid-row: span 2; font: 500 2.5rem/1 var(--serifa); color: var(--rubi); }
+  .etapas p { color: var(--cinza); margin-top: 0.4rem; }
+  @media (min-width: 60rem) {
+    .etapas { grid-template-columns: repeat(4, 1fr); }
+    .etapas li { display: block; }
+    .etapas li::before { display: block; margin-bottom: 1.1rem; font-size: 3.25rem; }
+  }
+
+  .compromissos { display: grid; gap: 1.75rem; }
+  dt { font: 560 1.25rem/1.3 var(--serifa); }
+  dd { margin-top: 0.35rem; max-width: 38rem; }
+  .equipe { margin-top: clamp(3rem, 6vw, 5rem); }
+  .equipe ul { display: grid; gap: 1rem; margin-top: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .equipe li { display: grid; gap: 0.15rem; background: #fff; padding: 1.4rem 1.5rem; }
+  .equipe span { color: var(--cinza); }
+
+  details { border-bottom: 1.5px solid var(--linha); }
+  summary { display: flex; justify-content: space-between; gap: 1.5rem; padding: 1.2rem 0; cursor: pointer; list-style: none; font: 540 1.1875rem/1.35 var(--serifa); }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font: 400 1.75rem/1 var(--sans); color: var(--rubi); }
+  details[open] summary::after { content: '−'; }
+  summary:hover { color: var(--rubi); }
+  details p { padding-bottom: 1.4rem; max-width: 40rem; }
+</style>

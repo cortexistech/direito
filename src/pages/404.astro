@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { rota } from '../lib/url';
+---
+<Base titulo="Página não encontrada" descricao="O endereço não existe ou mudou." indexar={false}>
+  <section class="miolo secao">
+    <h1>Página não encontrada</h1>
+    <p class="lide" style="margin:1.25rem 0 1.75rem">O endereço pode ter mudado. Volte ao início para ver as áreas de atuação e os canais de contato.</p>
+    <a class="botao" href={rota('/')}>Ir para o início</a>
+  </section>
+</Base>

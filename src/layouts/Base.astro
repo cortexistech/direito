@@ -1,0 +1,141 @@
+---
+import '../styles/global.css';
+import { escritorio as e, pendencias } from '../data/escritorio';
+import { formatarTelefone, linkWhatsApp } from '../lib/atendimento';
+import { rota } from '../lib/url';
+import IconeWhatsApp from '../components/IconeWhatsApp.astro';
+
+interface Props { titulo: string; descricao: string; assunto?: string; indexar?: boolean }
+const { titulo, descricao, assunto, indexar = true } = Astro.props;
+
+const noindex = !indexar || pendencias().length > 0;
+const marca = `${e.nome} ${e.complemento}`;
+const zap = linkWhatsApp(e.whatsapp, assunto ? `Olá! Vim pelo site e gostaria de orientação sobre ${assunto}.` : 'Olá! Vim pelo site e gostaria de atendimento.');
+const links = [
+  ['/#areas', 'Áreas de atuação'],
+  ['/#atendimento', 'Atendimento online'],
+  ['/#escritorio', 'O escritório'],
+  ['/#duvidas', 'Dúvidas'],
+  ['/#contato', 'Contato'],
+];
+const dadosEstruturados = {
+  '@context': 'https://schema.org', '@type': 'LegalService',
+  name: marca, url: e.url, telephone: `+55${e.telefone}`, email: e.email,
+  address: { '@type': 'PostalAddress', streetAddress: e.endereco.rua, addressLocality: e.endereco.cidade, addressRegion: e.endereco.uf, postalCode: e.endereco.cep, addressCountry: 'BR' },
+};
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href={rota('/favicon.svg')} />
+    <meta name="theme-color" content="#dbe6ed" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={marca} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:image" content={new URL(rota('/og.png'), Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(dadosEstruturados).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <header class="topo">
+      <div class="miolo barra">
+        <a class="marca" href={rota('/')}><strong>{e.nome}</strong> <span>{e.complemento}</span></a>
+        <nav class="menu-largo" aria-label="Principal">
+          {links.map(([h, t]) => <a href={rota(h)}>{t}</a>)}
+        </nav>
+        <details class="menu-movel">
+          <summary>Menu</summary>
+          <nav aria-label="Principal">{links.map(([h, t]) => <a href={rota(h)}>{t}</a>)}</nav>
+        </details>
+      </div>
+    </header>
+
+    <main id="conteudo"><slot /></main>
+
+    <footer class="vinho rodape">
+      <div class="miolo">
+        <div class="colunas">
+          <div>
+            <p class="marca"><strong>{e.nome}</strong> <span>{e.complemento}</span></p>
+            <p>{e.oab}</p>
+          </div>
+          <address>
+            {e.endereco.rua}, {e.endereco.bairro}<br />{e.endereco.cidade}/{e.endereco.uf}, {e.endereco.cep}
+          </address>
+          <p>
+            <a href={`tel:+55${e.telefone}`}>{formatarTelefone(e.telefone)}</a><br />
+            <a href={`mailto:${e.email}`}>{e.email}</a>
+          </p>
+        </div>
+        <p class="legal">
+          O conteúdo deste site é informativo e não substitui a análise do caso por um(a) advogado(a).{' '}
+          <a href={rota('/privacidade/')}>Política de privacidade</a>
+        </p>
+      </div>
+    </footer>
+
+    <a class="zap" href={zap} target="_blank" rel="noopener" aria-label="Conversar pelo WhatsApp (abre em nova aba)">
+      <IconeWhatsApp /><span>WhatsApp</span>
+    </a>
+
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>('.menu-movel')!;
+      menu.addEventListener('click', (ev) => { if ((ev.target as Element).closest('a')) menu.open = false; });
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus(); }
+      });
+      document.addEventListener('click', (ev) => { if (!menu.contains(ev.target as Node)) menu.open = false; });
+
+      // O botão flutuante sai de cena onde já há WhatsApp à vista, para não cobrir os campos.
+      const zap = document.querySelector('.zap')!;
+      const visiveis = new Set<Element>();
+      const obs = new IntersectionObserver((itens) => {
+        for (const i of itens) i.isIntersecting ? visiveis.add(i.target) : visiveis.delete(i.target);
+        zap.classList.toggle('recolhido', visiveis.size > 0);
+      });
+      document.querySelectorAll('[data-sem-zap]').forEach((el) => obs.observe(el));
+    </script>
+  </body>
+</html>
+
+<style>
+  .topo { position: sticky; top: 0; z-index: 20; background: var(--ceu); }
+  .barra { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.5rem; }
+  .marca { font-family: var(--serifa); font-size: 1.25rem; line-height: 1.2; color: var(--grafite); text-decoration: none; }
+  .marca strong { font-weight: 640; }
+  .rodape .marca { color: #fff; }
+  .menu-largo { display: none; gap: 1.9rem; }
+  .menu-largo a { color: var(--grafite); text-decoration: none; font-weight: 500; padding-block: 0.5rem; }
+  .menu-largo a:hover { color: var(--rubi); text-decoration: underline; }
+  summary { list-style: none; cursor: pointer; font-weight: 600; padding: 0.7rem 1.1rem; border: 1.5px solid var(--grafite); border-radius: 4px; line-height: 1.2; }
+  summary::-webkit-details-marker { display: none; }
+  .menu-movel[open] summary { background: var(--grafite); color: #fff; }
+  .menu-movel nav { position: absolute; inset: 100% 0 auto; background: var(--ceu); padding: 0.5rem var(--margem) 1.5rem; border-bottom: 1px solid var(--linha); }
+  .menu-movel nav a { display: block; padding: 0.8rem 0; font-size: 1.1875rem; color: var(--grafite); text-decoration: none; }
+  @media (min-width: 62rem) { .menu-largo { display: flex; } .menu-movel { display: none; } }
+
+  .rodape { padding-block: 3.5rem 6rem; border-top: 1px solid #63303f; }
+  .colunas { display: grid; gap: 1.75rem 3rem; }
+  @media (min-width: 48rem) { .colunas { grid-template-columns: 2fr 2fr 1.3fr; } .rodape { padding-bottom: 3rem; } }
+  address { font-style: normal; }
+  .legal { margin-top: 2.5rem; font-size: 0.9375rem; color: #dcc5cd; max-width: 46rem; }
+
+  .zap {
+    position: fixed; right: 1.1rem; bottom: max(1.1rem, env(safe-area-inset-bottom)); z-index: 15;
+    display: flex; align-items: center; gap: 0.55rem; min-height: 3.25rem; padding: 0 1.25rem 0 1rem; border-radius: 99px;
+    background: #0b6b46; color: #fff; font-weight: 600; text-decoration: none; box-shadow: 0 0 0 2px #fff;
+    transition: transform 0.25s, visibility 0.25s;
+  }
+  .zap:hover { background: #095839; }
+  .zap.recolhido { transform: translateY(6rem); visibility: hidden; }
+</style>

@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import Contato from '../../components/Contato.astro';
+import IconeWhatsApp from '../../components/IconeWhatsApp.astro';
+import { areas } from '../../data/areas';
+import { escritorio as e } from '../../data/escritorio';
+import { linkWhatsApp } from '../../lib/atendimento';
+import { rota } from '../../lib/url';
+
+export const getStaticPaths = () => areas.map((area) => ({ params: { slug: area.slug }, props: { area } }));
+const { area } = Astro.props;
+const outras = areas.filter((a) => a !== area);
+---
+<Base titulo={`${area.titulo} em ${e.endereco.cidade}/${e.endereco.uf} | ${e.nome}`} descricao={area.intro} assunto={area.titulo}>
+  <section class="cabeca">
+    <div class="miolo">
+      <h1>{area.titulo}</h1>
+      <p class="lide">{area.intro}</p>
+      <div class="acoes" data-sem-zap>
+        <a class="botao" href={linkWhatsApp(e.whatsapp, `Olá! Vim pelo site e gostaria de orientação sobre ${area.titulo}.`)} target="_blank" rel="noopener"><IconeWhatsApp />Falar no WhatsApp</a>
+        <a class="botao contorno" href="#contato">Enviar mensagem</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao">
+    <div class="miolo duas">
+      <h2>Situações em que atuamos</h2>
+      <ul class="situacoes">
+        {area.situacoes.map((s) => (
+          <li><a href={linkWhatsApp(e.whatsapp, `Olá! Vim pelo site.\n\nAssunto: ${area.titulo}\nSituação: ${s}`)} target="_blank" rel="noopener"><span>{s}</span><small>Falar no WhatsApp</small></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="secao concreto">
+    <div class="miolo duas inverso">
+      <div class="prazo">
+        <h2>{area.prazo.titulo}</h2>
+        <p>{area.prazo.texto}</p>
+        <p class="base">{area.prazo.base}</p>
+      </div>
+      <div>
+        <h2>O que separar para a conversa</h2>
+        <ul class="docs">{area.documentos.map((d) => <li>{d}</li>)}</ul>
+        <p class="nota">Não tem tudo? Fale conosco mesmo assim, e indicamos como conseguir.</p>
+      </div>
+    </div>
+  </section>
+
+  <Contato area={area.titulo} />
+
+  <nav class="secao miolo" aria-label="Outras áreas">
+    <h2>Outras áreas</h2>
+    <ul class="outras">{outras.map((a) => <li><a href={rota(`/areas/${a.slug}/`)}>{a.titulo}</a></li>)}</ul>
+  </nav>
+</Base>
+
+<style>
+  .cabeca { background: var(--ceu); padding-block: clamp(2.5rem, 6vw, 5rem); }
+  .cabeca .lide { color: var(--grafite); margin-top: 1.25rem; max-width: 42rem; }
+  .cabeca .acoes { margin-top: 1.75rem; }
+  .situacoes li { border-bottom: 1.5px solid var(--linha); }
+  .situacoes a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.15rem 1.5rem; padding: 1.1rem 0; color: var(--grafite); text-decoration: none; font-size: 1.1875rem; }
+  .situacoes small { font-size: 1rem; color: var(--rubi); text-decoration: underline; text-underline-offset: 0.2em; }
+  .situacoes a:hover span { color: var(--rubi); }
+  .prazo { background: var(--rubi); color: #fff; padding: clamp(1.75rem, 4vw, 3rem); }
+  .prazo p { margin-top: 1.1rem; }
+  .prazo .base { font-size: 0.9375rem; color: #fbe3ea; }
+  @media (min-width: 60rem) { .inverso { grid-template-columns: 1fr 1fr; align-items: center; } }
+  .docs { margin-top: 1.5rem; display: grid; gap: 0.7rem; }
+  .docs li { padding-left: 1.6rem; position: relative; }
+  .docs li::before { content: ''; position: absolute; left: 0; top: 0.42em; width: 0.8rem; height: 0.8rem; border: 1.5px solid var(--rubi); }
+  .nota { margin-top: 1.5rem; color: var(--cinza); }
+  .outras { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; margin-top: 1.5rem; font-size: 1.1875rem; }
+  .outras a { display: inline-block; padding-block: 0.4rem; }
+</style>

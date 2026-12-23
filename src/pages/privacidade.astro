@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { escritorio as e } from '../data/escritorio';
+---
+<Base titulo={`Política de privacidade | ${e.nome}`} descricao="Como o escritório trata os dados pessoais enviados pelo site.">
+  <article class="miolo secao">
+    <h1>Política de privacidade</h1>
+    <p>Esta página explica como {e.nome} {e.complemento} ({e.oab}) trata os dados pessoais enviados por este site, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
+    <h2>Quais dados coletamos</h2>
+    <p>Somente o que você informa no formulário: nome, telefone, e-mail (opcional), assunto, forma de atendimento e mensagem. As respostas do atendimento online ficam no seu navegador até que você decida enviá-las. O site não usa cookies de publicidade nem ferramentas de rastreamento.</p>
+    <h2>Para que usamos</h2>
+    <p>Para responder ao seu contato, avaliar se o escritório pode atuar no caso e, se houver contratação, prestar o serviço.</p>
+    <h2>Com quem compartilhamos</h2>
+    <p>Com os fornecedores que hospedam o site e entregam as mensagens do formulário, apenas para essa finalidade. Ao escolher o WhatsApp, a conversa também segue a política de privacidade desse serviço.</p>
+    <h2>Por quanto tempo guardamos</h2>
+    <p>Pelo tempo necessário para o atendimento e para cumprir obrigações legais e profissionais. Depois disso, os dados são eliminados.</p>
+    <h2>Seus direitos</h2>
+    <p>Você pode pedir acesso, correção ou eliminação dos seus dados, e retirar seu consentimento, escrevendo para <a href={`mailto:${e.email}`}>{e.email}</a>.</p>
+  </article>
+</Base>
+<style>
+  h1 { font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem); margin-bottom: 1.5rem; }
+  h2 { font-size: 1.5rem; margin: 2.25rem 0 0.6rem; }
+  p { max-width: 42rem; }
+</style>

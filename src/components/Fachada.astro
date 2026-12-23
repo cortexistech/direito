@@ -1,0 +1,53 @@
+---
+/* Colunata inspirada no modernismo de Brasília: cada vão é a entrada de uma área. */
+import { areas } from '../data/areas';
+import { rota } from '../lib/url';
+---
+<nav class="fachada" aria-label="Áreas de atuação">
+  <ul>
+    {areas.map((a, i) => (
+      <li style={`--i:${i}`}>
+        <a href={rota(`/areas/${a.slug}/`)}>
+          <svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">
+            <path class="vao" d="M1.500 0C10 66 31 120 50 120S90 66 98.500 0Z" />
+            <path class="base" d="M2 150C14 136 32 125 50 125S86 136 98 150Z" />
+          </svg>
+          <span class="nome">{a.nome}</span>
+          <span class="resumo">{a.resumo}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .fachada { background: var(--branco); padding-top: 1.1rem; }
+  ul { display: grid; grid-template-columns: repeat(6, 1fr); }
+  li { min-width: 0; border-bottom: 0.75rem solid var(--vinho); }
+  a {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    height: clamp(19rem, 25vw, 25rem); padding: 2rem 14% 0; text-align: center; text-decoration: none; color: #fff;
+  }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .vao { fill: var(--rubi); transition: fill 0.25s; animation: acender 0.7s calc(var(--i) * 0.11s) backwards; }
+  .base { fill: var(--vinho); }
+  .nome, .resumo { position: relative; }
+  .nome { font: 560 clamp(1.05rem, 1.55vw, 1.5rem)/1.2 var(--serifa); text-decoration: underline 1px transparent; text-underline-offset: 0.25em; transition: text-decoration-color 0.25s; }
+  .resumo { font-size: clamp(0.875rem, 1.05vw, 1rem); line-height: 1.4; color: #fbe3ea; }
+  a:hover .vao, a:focus-visible .vao { fill: var(--rubi-vivo); }
+  a:hover .nome, a:focus-visible .nome { text-decoration-color: currentColor; }
+  a:focus-visible { outline-offset: -4px; outline-color: var(--grafite); }
+  @keyframes acender { from { fill: var(--vinho); } }
+  @media (max-width: 62rem) {
+    ul { grid-template-columns: repeat(3, 1fr); row-gap: 1rem; }
+    a { height: 19rem; }
+    .nome { font-size: 1.35rem; }
+    .resumo { font-size: 1rem; }
+  }
+  @media (max-width: 38rem) {
+    ul { grid-template-columns: repeat(2, 1fr); }
+    a { height: 15.5rem; padding: 1.6rem 11% 0; }
+    .nome { font-size: 1.1875rem; }
+    .resumo { font-size: 0.9375rem; }
+  }
+</style>

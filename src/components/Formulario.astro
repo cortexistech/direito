@@ -1,0 +1,187 @@
+---
+import { areas } from '../data/areas';
+import { escritorio as e } from '../data/escritorio';
+import { rota } from '../lib/url';
+interface Props { area?: string }
+const { area } = Astro.props;
+const opcoes = [...areas.map((a) => a.titulo), 'Não sei a área'];
+const temEndpoint = Boolean(e.formEndpoint);
+---
+<div data-sem-zap>
+  <form id="contato-form" method="post" action={e.formEndpoint || undefined}
+    data-endpoint={e.formEndpoint} data-whatsapp={e.whatsapp} data-email={e.email} data-prazo={e.prazoResposta}>
+    <div class="campo">
+      <label for="nome">Nome</label>
+      <input id="nome" name="nome" autocomplete="name" required maxlength="120" aria-describedby="nome-erro" />
+      <p class="erro" id="nome-erro"></p>
+    </div>
+    <div class="campo meio">
+      <label for="telefone">Telefone com DDD</label>
+      <input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" required maxlength="20" aria-describedby="telefone-erro" />
+      <p class="erro" id="telefone-erro"></p>
+    </div>
+    <div class="campo meio">
+      <label for="email">E-mail (opcional)</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="160" aria-describedby="email-erro" />
+      <p class="erro" id="email-erro"></p>
+    </div>
+    <div class="campo meio">
+      <label for="area">Assunto</label>
+      <select id="area" name="area" required aria-describedby="area-erro">
+        <option value="">Selecione</option>
+        {opcoes.map((o) => <option selected={o === area}>{o}</option>)}
+      </select>
+      <p class="erro" id="area-erro"></p>
+    </div>
+    <div class="campo meio">
+      <label for="canal">Como prefere ser atendido(a)?</label>
+      <select id="canal" name="canal">
+        <option>WhatsApp</option><option>Ligação</option><option>Videochamada</option><option>Presencialmente</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="mensagem">Conte brevemente o que aconteceu</label>
+      <textarea id="mensagem" name="mensagem" rows="5" required maxlength="2000" aria-describedby="mensagem-dica mensagem-erro"></textarea>
+      <p class="dica" id="mensagem-dica">Não envie senhas, documentos ou dados de saúde por aqui.</p>
+      <p class="erro" id="mensagem-erro"></p>
+    </div>
+    <div class="isca" aria-hidden="true"><label>Não preencha <input name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>
+    <div class="campo">
+      <label class="aceite">
+        <input type="checkbox" id="aceite" name="aceite" value="sim" required aria-describedby="aceite-erro" />
+        <span>Autorizo o uso destes dados para responder ao meu contato, conforme a <a href={rota('/privacidade/')} target="_blank">política de privacidade</a>.</span>
+      </label>
+      <p class="erro" id="aceite-erro"></p>
+    </div>
+    <div class="campo"><button class="botao" type="submit">Enviar mensagem</button></div>
+  </form>
+  {!temEndpoint && <noscript><p>O formulário precisa de JavaScript. Escreva para <a href={`mailto:${e.email}`}>{e.email}</a>.</p></noscript>}
+  <div class="retorno" id="contato-retorno" tabindex="-1" hidden>
+    <h3></h3>
+    <p></p>
+    <div class="acoes" hidden>
+      <a class="botao" data-zap target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+      <a class="botao contorno" data-mail>Enviar por e-mail</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { emailValido, formatarTelefone, linkWhatsApp, montarMensagem, telefoneValido } from '../lib/atendimento';
+
+  const form = document.querySelector<HTMLFormElement>('#contato-form')!;
+  const retorno = document.querySelector<HTMLElement>('#contato-retorno')!;
+  const botao = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+  type Campo = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const campo = (id: string) => form.querySelector<Campo>(`#${id}`)!;
+  const valor = (id: string) => campo(id).value.trim();
+  form.noValidate = true;
+
+  const regras: Record<string, () => string> = {
+    nome: () => (valor('nome').length >= 2 ? '' : 'Informe seu nome.'),
+    telefone: () => (telefoneValido(valor('telefone')) ? '' : 'Informe o número completo com DDD, como (11) 98888-7777.'),
+    email: () => (!valor('email') || emailValido(valor('email')) ? '' : 'Confira o e-mail: ele deve ter o formato nome@site.com.'),
+    area: () => (valor('area') ? '' : 'Selecione o assunto ou "Não sei a área".'),
+    mensagem: () => (valor('mensagem').length >= 10 ? '' : 'Escreva ao menos uma frase sobre o caso.'),
+    aceite: () => ((campo('aceite') as HTMLInputElement).checked ? '' : 'Marque a autorização para podermos responder.'),
+  };
+
+  function validar(id: string): boolean {
+    const erro = regras[id]();
+    form.querySelector(`#${id}-erro`)!.textContent = erro;
+    campo(id).setAttribute('aria-invalid', String(Boolean(erro)));
+    return !erro;
+  }
+
+  for (const id of Object.keys(regras)) {
+    campo(id).addEventListener('change', () => validar(id));
+    campo(id).addEventListener('input', () => { if (campo(id).getAttribute('aria-invalid') === 'true') validar(id); });
+  }
+  campo('telefone').addEventListener('input', () => {
+    const c = campo('telefone') as HTMLInputElement;
+    // Só formata com o cursor no fim, para não atrapalhar correções no meio do número.
+    if (c.selectionStart === c.value.length) c.value = formatarTelefone(c.value);
+  });
+
+  document.addEventListener('atendimento:pronto', (ev) => {
+    const { area, mensagem } = (ev as CustomEvent<{ area: string; mensagem: string }>).detail;
+    (campo('area') as HTMLSelectElement).value = area;
+    const m = campo('mensagem');
+    const anterior = m.dataset.guia;
+    // Preserva o que a pessoa já escreveu.
+    m.value = anterior && m.value.startsWith(anterior) ? mensagem + m.value.slice(anterior.length) : [mensagem, m.value].filter(Boolean).join('\n\n');
+    m.dataset.guia = mensagem;
+    validar('area');
+  });
+
+  function mostrar(titulo: string, texto: string, alternativas: boolean) {
+    retorno.querySelector('h3')!.textContent = titulo;
+    retorno.querySelector('p')!.textContent = texto;
+    retorno.querySelector<HTMLElement>('.acoes')!.hidden = !alternativas;
+    if (alternativas) {
+      const msg = montarMensagem('Olá! Escrevo pelo site.', [
+        ['Nome', valor('nome')], ['Telefone', valor('telefone')], ['E-mail', valor('email')],
+        ['Assunto', valor('area')], ['Atendimento', valor('canal')], ['Mensagem', valor('mensagem')],
+      ]);
+      retorno.querySelector<HTMLAnchorElement>('[data-zap]')!.href = linkWhatsApp(form.dataset.whatsapp!, msg);
+      retorno.querySelector<HTMLAnchorElement>('[data-mail]')!.href =
+        `mailto:${form.dataset.email}?subject=${encodeURIComponent('Contato pelo site')}&body=${encodeURIComponent(msg.replace(/\n/g, '\r\n'))}`;
+    }
+    retorno.hidden = false;
+    retorno.focus();
+  }
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const invalidos = Object.keys(regras).filter((id) => !validar(id));
+    if (invalidos.length) return campo(invalidos[0]).focus();
+
+    const { endpoint, prazo } = form.dataset;
+    if (!endpoint) {
+      return mostrar('Escolha por onde enviar', 'Sua mensagem está pronta. Ela só chega ao escritório depois que você a enviar por um destes canais.', true);
+    }
+    retorno.hidden = true;
+    botao.disabled = true;
+    botao.textContent = 'Enviando…';
+    try {
+      const r = await fetch(endpoint, {
+        method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      form.reset();
+      form.hidden = true;
+      mostrar('Mensagem enviada', `O escritório responde em ${prazo}, pelo canal que você escolheu.`, false);
+    } catch {
+      mostrar('A mensagem não foi enviada', 'Houve uma falha na conexão. O que você escreveu continua no formulário: tente de novo ou envie por um destes canais.', true);
+    } finally {
+      botao.disabled = false;
+      botao.textContent = 'Enviar mensagem';
+    }
+  });
+</script>
+
+<style>
+  form, .retorno { background: #fff; color: var(--grafite); padding: clamp(1.25rem, 3.5vw, 2.5rem); }
+  form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem 1.25rem; }
+  .campo { grid-column: 1 / -1; min-width: 0; }
+  @media (min-width: 40rem) { .meio { grid-column: span 1; } }
+  label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+  input:not([type='checkbox']), select, textarea {
+    width: 100%; min-height: 3.125rem; padding: 0.65rem 0.85rem; border: 1.5px solid #7d8791; border-radius: 4px;
+    font: 400 1.0625rem/1.4 var(--sans); color: inherit; background: #fff;
+  }
+  textarea { resize: vertical; display: block; }
+  [aria-invalid='true'] { border-color: #a3122a !important; }
+  form :focus-visible, .retorno :focus-visible { outline-color: var(--rubi-vivo); }
+  form a, .vinho form a:not(.botao) { color: var(--rubi); }
+  .dica { font-size: 0.9375rem; color: var(--cinza); margin-top: 0.35rem; }
+  .erro { font-size: 0.9375rem; font-weight: 600; color: #a3122a; }
+  .erro:not(:empty) { margin-top: 0.35rem; }
+  .aceite { display: flex; gap: 0.75rem; font-weight: 400; line-height: 1.45; margin: 0; }
+  .aceite input { flex: none; width: 1.3rem; height: 1.3rem; margin: 0.1rem 0 0; accent-color: var(--rubi); }
+  .isca { position: absolute; left: -9999px; }
+  .retorno { border-top: 0.5rem solid var(--rubi); }
+  .retorno:focus { outline: none; }
+  .retorno p { margin: 0.5rem 0 0; }
+  .retorno .acoes { margin-top: 1.25rem; }
+</style>
